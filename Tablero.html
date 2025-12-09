@@ -1,0 +1,1473 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SURGE - Plan de Comunicación 2026 (Prueba Editable)</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Anton&family=IBM+Plex+Sans:wght@300;400;500;600;700&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'IBM Plex Sans', sans-serif;
+            background:
+                radial-gradient(circle at 20% 0%, rgba(135, 206, 235, 0.12), transparent 55%),
+                radial-gradient(circle at 80% 0%, rgba(255, 215, 0, 0.18), transparent 60%),
+                radial-gradient(circle at 50% 50%, #15122b 0%, #050315 60%, #020010 100%);
+            color: #f5f3ff;
+            padding: 24px;
+        }
+        
+        .container {
+            max-width: 1600px;
+            margin: 0 auto 60px;
+            position: relative;
+            padding-bottom: 40px;
+        }
+
+        /* Toolbar */
+        .toolbar {
+            position: fixed;
+            top: 18px;
+            right: 18px;
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            align-items: flex-end;
+        }
+        .btn {
+            font-family: 'IBM Plex Sans', sans-serif;
+            padding: 8px 18px;
+            border-radius: 999px;
+            border: 1px solid rgba(148,163,184,0.6);
+            cursor: pointer;
+            font-size: 0.8rem;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            font-weight: 600;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 12px 28px rgba(0,0,0,0.55);
+            transition: all 0.2s ease;
+        }
+        .btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 18px 40px rgba(15,23,42,0.9);
+        }
+        .btn-export {
+            background: linear-gradient(135deg,#22c55e,#22d3ee,#a855f7);
+            color:#020617;
+        }
+        .btn-import {
+            background: linear-gradient(135deg,#a855f7,#ec4899,#f97316);
+            color:#020617;
+        }
+        .btn-clear {
+            background: linear-gradient(135deg,#ef4444,#b91c1c);
+            color:#fee2e2;
+            font-size:0.75rem;
+            padding:5px 14px;
+        }
+        #importFile { display:none; }
+
+        .status {
+            background: rgba(34,197,94,0.95);
+            color:#ecfdf5;
+            padding:4px 12px;
+            border-radius:999px;
+            font-size:0.78rem;
+            opacity:0;
+            transition:opacity 0.25s;
+            box-shadow:0 10px 25px rgba(22,101,52,0.9);
+        }
+        .status.show { opacity:1; }
+
+        /* Header */
+        header {
+            text-align: center;
+            margin-bottom: 32px;
+            padding: 28px 20px 22px;
+            border-radius: 30px;
+            position: relative;
+            overflow: hidden;
+            background: radial-gradient(circle at top, rgba(255,255,255,0.06), transparent 55%);
+            box-shadow:
+                0 0 0 1px rgba(148,163,184,0.45),
+                0 26px 70px rgba(15,23,42,0.9);
+        }
+        header::before {
+            content:"";
+            position:absolute;
+            inset:-40%;
+            background-image:
+                radial-gradient(circle at 10% 0%, rgba(250,250,250,0.12), transparent 60%),
+                radial-gradient(circle at 90% 0%, rgba(45,212,191,0.15), transparent 65%);
+            opacity:0.8;
+            pointer-events:none;
+        }
+        h1 {
+            position:relative;
+            font-family:'Anton',sans-serif;
+            font-size:3.1rem;
+            letter-spacing:0.18em;
+            text-transform:uppercase;
+            background:linear-gradient(90deg,#fef9c3,#22d3ee,#a855f7);
+            -webkit-background-clip:text;
+            -webkit-text-fill-color:transparent;
+            margin-bottom:8px;
+        }
+        .subtitle {
+            position:relative;
+            font-size:0.9rem;
+            letter-spacing:0.18em;
+            text-transform:uppercase;
+            color:#c7d2fe;
+        }
+        .edit-note {
+            position:relative;
+            margin-top:14px;
+            padding:10px 12px;
+            border-radius:12px;
+            background:rgba(56,189,248,0.08);
+            border:1px solid rgba(56,189,248,0.7);
+            font-size:0.82rem;
+            color:#e0f2fe;
+        }
+
+        /* Objetivos */
+        .objetivos {
+            display:flex;
+            flex-wrap:wrap;
+            gap:18px;
+            justify-content:center;
+            margin:28px 0 20px;
+            position:relative;
+            z-index:1;
+        }
+        .objetivo-card {
+            width:210px;
+            height:210px;
+            border-radius:50%;
+            padding:20px;
+            color:#020617;
+            display:flex;
+            flex-direction:column;
+            justify-content:center;
+            text-align:center;
+            box-shadow:
+                0 0 30px rgba(15,23,42,0.9),
+                0 0 70px rgba(248,250,252,0.45);
+            position:relative;
+            overflow:hidden;
+            backdrop-filter:blur(12px);
+            transition:transform 0.25s, box-shadow 0.25s, filter 0.25s;
+        }
+        .objetivo-card::after {
+            content:"";
+            position:absolute;
+            inset:18%;
+            border-radius:50%;
+            border:1px solid rgba(255,255,255,0.25);
+            opacity:0.8;
+        }
+        .objetivo-card h3 {
+            font-size:0.9rem;
+            font-weight:700;
+            margin-bottom:8px;
+            text-transform:uppercase;
+            letter-spacing:0.08em;
+        }
+        .objetivo-card p {
+            font-size:0.8rem;
+            line-height:1.35;
+        }
+        .obj-1 { background:radial-gradient(circle at 30% 0%,#fef9c3,#fb7185 40%,#581c87 100%); }
+        .obj-2 { background:radial-gradient(circle at 20% 15%,#e0f2fe,#22c55e 35%,#0f766e 100%); }
+        .obj-3 { background:radial-gradient(circle at 70% 0%,#ede9fe,#38bdf8 30%,#312e81 100%); }
+        .obj-4 { background:radial-gradient(circle at 50% 0%,#fef3c7,#f97316 35%,#7c2d12 100%); }
+        .objetivo-card:hover {
+            transform:translateY(-4px) scale(1.02);
+            box-shadow:
+                0 0 0 1px rgba(255,255,255,0.3),
+                0 0 80px rgba(248,250,252,0.6);
+            filter:brightness(1.03);
+        }
+
+        /* Filtros de audiencia */
+        .filtros {
+            display:flex;
+            flex-wrap:wrap;
+            justify-content:center;
+            gap:10px;
+            margin-bottom:14px;
+        }
+        .filtro-btn {
+            padding:6px 14px;
+            border-radius:999px;
+            border:1px solid rgba(148,163,184,0.6);
+            background:rgba(15,23,42,0.85);
+            color:#e5e7eb;
+            font-size:0.76rem;
+            letter-spacing:0.08em;
+            text-transform:uppercase;
+            cursor:pointer;
+            font-weight:600;
+            box-shadow:0 10px 25px rgba(15,23,42,0.9);
+            transition:all 0.2s;
+        }
+        .filtro-btn:hover { transform:translateY(-1px); }
+        .filtro-btn.active {
+            background:linear-gradient(90deg,#fef9c3,#22d3ee,#a855f7);
+            color:#020617;
+            box-shadow:
+                0 0 0 1px rgba(15,23,42,0.9),
+                0 0 25px rgba(250,250,250,0.9);
+        }
+
+        /* Meses global */
+        .meses {
+            display:grid;
+            grid-template-columns:repeat(12,1fr);
+            gap:6px;
+            margin-bottom:6px;
+        }
+        .mes-header {
+            text-align:center;
+            padding:5px 0;
+            border-radius:999px;
+            font-size:0.7rem;
+            letter-spacing:0.08em;
+            text-transform:uppercase;
+            background:rgba(15,23,42,0.9);
+            color:#e5e7eb;
+            border:1px solid rgba(148,163,184,0.5);
+            cursor:pointer;
+            transition:all 0.2s;
+        }
+        .mes-header:hover {
+            box-shadow:0 0 12px rgba(129,140,248,0.8);
+        }
+        .mes-header.activo {
+            background:linear-gradient(90deg,#fef9c3,#22d3ee,#a855f7);
+            color:#020617;
+            border-color:#fef9c3;
+            box-shadow:
+                0 0 0 1px rgba(15,23,42,0.9),
+                0 0 22px rgba(250,250,250,0.9);
+        }
+        .meses-actions {
+            margin:6px 0 2px;
+            display:flex;
+            justify-content:flex-end;
+        }
+        .btn-ver-todo {
+            font-family:'IBM Plex Sans',sans-serif;
+            padding:5px 14px;
+            border-radius:999px;
+            border:1px solid rgba(148,163,184,0.7);
+            background:rgba(15,23,42,0.9);
+            color:#e5e7eb;
+            font-size:0.76rem;
+            letter-spacing:0.08em;
+            text-transform:uppercase;
+            cursor:pointer;
+            transition:all 0.2s;
+        }
+        .btn-ver-todo:hover {
+            background:linear-gradient(90deg,#fef9c3,#22d3ee,#a855f7);
+            color:#020617;
+            box-shadow:0 0 15px rgba(248,250,252,0.6);
+        }
+
+        /* Contenedor productos */
+        .productos-container {
+            display:grid;
+            grid-template-columns:repeat(auto-fill,minmax(300px,1fr));
+            gap:18px;
+            margin-top:18px;
+            position:relative;
+            z-index:1;
+        }
+        .producto-card {
+            border-radius:18px;
+            padding:16px 16px 14px;
+            background:radial-gradient(circle at top,rgba(148,163,184,0.25),rgba(15,23,42,0.98));
+            border:1px solid rgba(148,163,184,0.5);
+            box-shadow:0 18px 50px rgba(0,0,0,0.6);
+            transition:transform 0.25s, box-shadow 0.25s, border-color 0.25s;
+        }
+        .producto-card:hover {
+            transform:translateY(-3px);
+            box-shadow:0 22px 60px rgba(15,23,42,0.9);
+            border-color:#fef9c3;
+        }
+        .producto-card.donantes { border-color:#f472b6; box-shadow:0 0 22px rgba(244,114,182,0.5); }
+        .producto-card.sujetxs { border-color:#4ade80; box-shadow:0 0 22px rgba(74,222,128,0.4); }
+        .producto-card.ecosistema { border-color:#60a5fa; box-shadow:0 0 22px rgba(96,165,250,0.4); }
+        .producto-card.mixto { border-color:#f97316; box-shadow:0 0 22px rgba(249,115,22,0.45); }
+
+        .producto-mes {
+            display:inline-block;
+            padding:3px 10px;
+            border-radius:999px;
+            font-size:0.68rem;
+            letter-spacing:0.12em;
+            text-transform:uppercase;
+            background:linear-gradient(90deg,#a855f7,#22c55e);
+            color:#020617;
+            margin-bottom:8px;
+            font-weight:700;
+        }
+        .producto-title {
+            font-size:0.96rem;
+            font-weight:600;
+            color:#f9fafb;
+            margin-bottom:6px;
+        }
+        .producto-section {
+            margin-bottom:6px;
+        }
+        .campo-label {
+            font-size:0.72rem;
+            text-transform:uppercase;
+            letter-spacing:0.1em;
+            color:#a5b4fc;
+            margin-bottom:2px;
+        }
+        .campo-valor {
+            background:rgba(15,23,42,0.9);
+            border-radius:8px;
+            padding:6px 8px;
+            font-size:0.8rem;
+            border:1px solid rgba(30,64,175,0.8);
+        }
+
+        /* Campos editables */
+        [contenteditable="true"] {
+            outline:none;
+            transition:background 0.2s, box-shadow 0.2s;
+            min-height:18px;
+        }
+        [contenteditable="true"]:hover {
+            background:rgba(15,23,42,0.7);
+        }
+        [contenteditable="true"]:focus {
+            background:rgba(15,23,42,0.95);
+            box-shadow:0 0 0 1px rgba(94,234,212,0.9);
+        }
+        [contenteditable="true"]:empty:before {
+            content:attr(data-placeholder);
+            color:rgba(226,232,240,0.55);
+            font-style:italic;
+            pointer-events:none;
+        }
+
+        /* Timeline mini por tarjeta */
+        .timeline-mini {
+            display:flex;
+            flex-wrap:wrap;
+            gap:3px;
+        }
+        .mes-box {
+            width:28px;
+            height:22px;
+            border-radius:6px;
+            background:rgba(15,23,42,0.85);
+            border:1px solid rgba(148,163,184,0.6);
+            display:flex;
+            align-items:center;
+            justify-content:center;
+            font-size:0.68rem;
+            font-weight:600;
+            cursor:pointer;
+            color:#e5e7eb;
+            transition:all 0.18s;
+        }
+        .mes-box:hover {
+            background:rgba(30,64,175,0.9);
+            transform:scale(1.06);
+        }
+        .mes-box.activo {
+            background:linear-gradient(135deg,#fef9c3,#22d3ee,#a855f7);
+            color:#020617;
+            border-color:#fef9c3;
+            box-shadow:0 0 10px rgba(250,250,250,0.8);
+        }
+
+        /* Prioridad */
+        .prioridad {
+            display:flex;
+            gap:3px;
+        }
+        .estrella {
+            font-size:1.1rem;
+            color:rgba(148,163,184,0.6);
+            cursor:pointer;
+            transition:transform 0.2s,color 0.2s,text-shadow 0.2s;
+        }
+        .estrella:hover {
+            transform:scale(1.15);
+        }
+        .estrella.activa {
+            color:#fbbf24;
+            text-shadow:0 0 8px #facc15;
+        }
+
+        /* Instrucciones */
+        .instrucciones {
+            margin-top:30px;
+            padding:18px 20px;
+            background:rgba(15,23,42,0.95);
+            border-radius:18px;
+            border:1px solid rgba(148,163,184,0.7);
+            box-shadow:0 18px 50px rgba(15,23,42,0.95);
+            font-size:0.86rem;
+        }
+        .instrucciones h3 {
+            color:#22d3ee;
+            margin-bottom:8px;
+            font-size:0.96rem;
+        }
+        .instrucciones ul {
+            margin-left:18px;
+            line-height:1.6;
+            color:#e5e7eb;
+        }
+        .instrucciones li { margin-bottom:4px; }
+
+        .producto-card.hidden { display:none; }
+
+        @media (max-width: 768px) {
+            body { padding:16px; }
+            h1 { font-size:2.3rem; }
+            .toolbar {
+                position:static;
+                flex-direction:row;
+                justify-content:center;
+                margin-bottom:12px;
+            }
+            .objetivos {
+                gap:14px;
+            }
+            .objetivo-card {
+                width:180px;
+                height:180px;
+            }
+            .meses {
+                grid-template-columns:repeat(6,1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="toolbar">
+    <div class="status" id="statusMsg">✓ Guardado</div>
+    <button class="btn btn-export" onclick="exportarProgreso()">📥 Exportar</button>
+    <button class="btn btn-import" onclick="document.getElementById('importFile').click()">📤 Importar</button>
+    <button class="btn btn-clear" onclick="borrarTodo()">🗑 Borrar todo</button>
+    <input type="file" id="importFile" accept=".json" onchange="importarProgreso(event)">
+</div>
+
+<div class="container">
+    <header>
+        <h1>SURGE - PLAN DE COMUNICACIÓN 2026</h1>
+        <p class="subtitle">Tablero estrategico visual</p>
+        <div class="edit-note">
+            ✏️ Todo es editable: objetivos, campos de cada tarjeta, estrellas de prioridad, meses.  
+            Se guarda automáticamente en tu navegador. Puedes exportar / importar el avance.
+        </div>
+    </header>
+
+    <!-- OBJETIVOS -->
+    <section class="objetivos">
+        <div class="objetivo-card obj-1">
+            <h3 contenteditable="true" data-obj="titulo">💅🏽 Objetivo 1</h3>
+            <p contenteditable="true" data-obj="texto" data-placeholder="Escribe el objetivo vinculado a donantes / recursos...">
+                Atraer nuevos donantes y consolidar financiamiento para sostener y expandir SURGE.
+            </p>
+        </div>
+        <div class="objetivo-card obj-2">
+            <h3 contenteditable="true" data-obj="titulo">🐙 Objetivo 2</h3>
+            <p contenteditable="true" data-obj="texto" data-placeholder="Escribe el objetivo vinculado al ecosistema filantrópico...">
+                Posicionar a SURGE como referente de innovación y democracia desde las bases en el ecosistema filantrópico.
+            </p>
+        </div>
+        <div class="objetivo-card obj-3">
+            <h3 contenteditable="true" data-obj="titulo">🦾 Objetivo 3</h3>
+            <p contenteditable="true" data-obj="texto" data-placeholder="Escribe el objetivo vinculado a sujetxs políticos...">
+                Fortalecer a lxs sujetxs políticos y visibilizar su impacto narrativo y territorial.
+            </p>
+        </div>
+        <div class="objetivo-card obj-4">
+            <h3 contenteditable="true" data-obj="titulo">🌊 Objetivo 4</h3>
+            <p contenteditable="true" data-obj="texto" data-placeholder="Escribe el objetivo vinculado a Corrientes / narrativas...">
+                Consolidar Corrientes y la Cartografía Viva como plataforma de transformación narrativa de SURGE.
+            </p>
+        </div>
+    </section>
+
+    <!-- FILTROS AUDIENCIA -->
+    <div class="filtros">
+        <button class="filtro-btn active" data-audiencia="todas" onclick="filtrarAudiencia('todas', event)">Todas</button>
+        <button class="filtro-btn filtro-donantes" data-audiencia="donantes" onclick="filtrarAudiencia('donantes', event)">Donantes</button>
+        <button class="filtro-btn filtro-sujetxs" data-audiencia="sujetxs" onclick="filtrarAudiencia('sujetxs', event)">Sujetxs políticos</button>
+        <button class="filtro-btn filtro-ecosistema" data-audiencia="ecosistema" onclick="filtrarAudiencia('ecosistema', event)">Ecosistema</button>
+        <button class="filtro-btn filtro-mixto" data-audiencia="mixto" onclick="filtrarAudiencia('mixto', event)">Mixto</button>
+    </div>
+
+    <!-- TIMELINE GLOBAL -->
+    <div class="meses">
+        <div class="mes-header" data-mes="ENE">ENE</div>
+        <div class="mes-header" data-mes="FEB">FEB</div>
+        <div class="mes-header" data-mes="MAR">MAR</div>
+        <div class="mes-header" data-mes="ABR">ABR</div>
+        <div class="mes-header" data-mes="MAY">MAY</div>
+        <div class="mes-header" data-mes="JUN">JUN</div>
+        <div class="mes-header" data-mes="JUL">JUL</div>
+        <div class="mes-header" data-mes="AGO">AGO</div>
+        <div class="mes-header" data-mes="SEP">SEP</div>
+        <div class="mes-header" data-mes="OCT">OCT</div>
+        <div class="mes-header" data-mes="NOV">NOV</div>
+        <div class="mes-header" data-mes="DIC">DIC</div>
+    </div>
+    <div class="meses-actions">
+        <button class="btn-ver-todo" onclick="resetFiltroMeses()">Ver todos los contenidos</button>
+    </div>
+
+    <!-- TARJETAS DE PRODUCTOS / HITOS -->
+    <div class="productos-container">
+
+        <!-- 1. Nota Conceptual Policrisis -->
+        <div class="producto-card ecosistema" data-id="p1" data-audiencia="ecosistema">
+      
+            <div class="producto-section">
+                <div class="campo-label"
+     contenteditable="true"
+     data-field="label_titulo"
+     data-placeholder="Nombre del campo…">
+    Título
+</div>
+
+                <div class="producto-title" contenteditable="true" data-field="titulo">
+                    Nota Conceptual: Policrisis y Filantropía
+                </div>
+            </div>
+            <div class="producto-section">
+                <div class="campo-label">Audiencia principal</div>
+                <div class="campo-valor" contenteditable="true" data-field="audiencia" data-placeholder="¿A quién va dirigida?">
+                    Fundaciones, redes de donantes, ecosistema filantrópico.
+                </div>
+            </div>
+            <div class="producto-section">
+                <div class="campo-label">Descripción / propósito</div>
+                <div class="campo-valor" contenteditable="true" data-field="desc" data-placeholder="¿Para qué sirve este contenido?">
+                    Documento que posiciona a SURGE como pensador estratégico en tiempos de policrisis y como laboratorio de modelos innovadores.
+                </div>
+            </div>
+            <div class="producto-section">
+                <div class="campo-label">Mensaje clave</div>
+                <div class="campo-valor" contenteditable="true" data-field="mensaje" data-placeholder="¿Qué debe recordar la audiencia?">
+                    La filantropía necesita moverse hacia modelos democráticos, territoriales y colectivos como SURGE.
+                </div>
+            </div>
+            <div class="producto-section">
+                <div class="campo-label">Prioridad</div>
+                <div class="prioridad" data-field="prioridad">
+                    <span class="estrella activa">⭐</span>
+                    <span class="estrella activa">⭐</span>
+                    <span class="estrella activa">⭐</span>
+                    <span class="estrella">⭐</span>
+                    <span class="estrella">⭐</span>
+                </div>
+            </div>
+            <div class="producto-section">
+                <div class="campo-label">Meses</div>
+                <div class="timeline-mini" data-field="timeline">
+                    <div class="mes-box activo">ENE</div>
+                    <div class="mes-box">FEB</div>
+                    <div class="mes-box">MAR</div>
+                    <div class="mes-box">ABR</div>
+                    <div class="mes-box">MAY</div>
+                    <div class="mes-box">JUN</div>
+                    <div class="mes-box">JUL</div>
+                    <div class="mes-box">AGO</div>
+                    <div class="mes-box">SEP</div>
+                    <div class="mes-box">OCT</div>
+                    <div class="mes-box">NOV</div>
+                    <div class="mes-box">DIC</div>
+                </div>
+            </div>
+            <div class="producto-section">
+                <div class="campo-label">KPI</div>
+                <div class="campo-valor" contenteditable="true" data-field="kpi" data-placeholder="¿Cómo medirás el impacto?">
+                    Nº de envíos, respuestas recibidas, citas en conversaciones con donantes.
+                </div>
+            </div>
+            <div class="producto-section">
+                <div class="campo-label">Conexiones</div>
+                <div class="campo-valor" contenteditable="true" data-field="conexiones" data-placeholder="¿Con qué otros contenidos / procesos se conecta?">
+                    Video modelo SURGE · Webinar con donantes · Cartografía Viva.
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. Convocatoria FAM -->
+        <div class="producto-card sujetxs" data-id="p2" data-audiencia="sujetxs">
+   
+            <div class="producto-section">
+                <div class="campo-label"
+     contenteditable="true"
+     data-field="label_titulo"
+     data-placeholder="Nombre del campo…">
+    Título
+</div>
+                <div class="producto-title" contenteditable="true" data-field="titulo">
+                    Convocatoria FAM 2026
+                </div>
+            </div>
+            <div class="producto-section">
+                <div class="campo-label">Audiencia principal</div>
+                <div class="campo-valor" contenteditable="true" data-field="audiencia">
+                    Sujetxs políticos y organizaciones potencialmente postulantes.
+                </div>
+            </div>
+            <div class="producto-section">
+                <div class="campo-label">Descripción / propósito</div>
+                <div class="campo-valor" contenteditable="true" data-field="desc">
+                    Campaña de comunicación colaborativa para lanzar la convocatoria del Fondo para la Acción desde los Movimientos.
+                </div>
+            </div>
+            <div class="producto-section">
+                <div class="campo-label">Mensaje clave</div>
+                <div class="campo-valor" contenteditable="true" data-field="mensaje">
+                    SURGE sostiene, escucha y financia a quienes ya están transformando sus territorios.
+                </div>
+            </div>
+            <div class="producto-section">
+                <div class="campo-label">Prioridad</div>
+                <div class="prioridad" data-field="prioridad">
+                    <span class="estrella activa">⭐</span>
+                    <span class="estrella activa">⭐</span>
+                    <span class="estrella activa">⭐</span>
+                    <span class="estrella activa">⭐</span>
+                    <span class="estrella">⭐</span>
+                </div>
+            </div>
+            <div class="producto-section">
+                <div class="campo-label">Meses</div>
+                <div class="timeline-mini" data-field="timeline">
+                    <div class="mes-box activo">ENE</div>
+                    <div class="mes-box">FEB</div>
+                    <div class="mes-box">MAR</div>
+                    <div class="mes-box">ABR</div>
+                    <div class="mes-box">MAY</div>
+                    <div class="mes-box">JUN</div>
+                    <div class="mes-box">JUL</div>
+                    <div class="mes-box">AGO</div>
+                    <div class="mes-box">SEP</div>
+                    <div class="mes-box">OCT</div>
+                    <div class="mes-box">NOV</div>
+                    <div class="mes-box">DIC</div>
+                </div>
+            </div>
+            <div class="producto-section">
+                <div class="campo-label">KPI</div>
+                <div class="campo-valor" contenteditable="true" data-field="kpi">
+                    Nº de postulaciones recibidas · diversidad territorial · % de organizaciones nuevas.
+                </div>
+            </div>
+            <div class="producto-section">
+                <div class="campo-label">Conexiones</div>
+                <div class="campo-valor" contenteditable="true" data-field="conexiones">
+                    Newsletter comunitario · Acompañamientos narrativos · Historias de sujetxs.
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. Video Modelo SURGE -->
+        <div class="producto-card donantes" data-id="p3" data-audiencia="donantes">
+       
+            <div class="producto-section">
+                <div class="campo-label"
+     contenteditable="true"
+     data-field="label_titulo"
+     data-placeholder="Nombre del campo…">
+    Título
+</div>
+                <div class="producto-title" contenteditable="true" data-field="titulo">
+                    Video: El modelo SURGE en 3 minutos
+                </div>
+            </div>
+            <div class="producto-section">
+                <div class="campo-label">Audiencia principal</div>
+                <div class="campo-valor" contenteditable="true" data-field="audiencia">
+                    Donantes actuales y potenciales, aliadas estratégicas.
+                </div>
+            </div>
+            <div class="producto-section">
+                <div class="campo-label">Descripción / propósito</div>
+                <div class="campo-valor" contenteditable="true" data-field="desc">
+                    Video animado que explica el modelo filantrópico de SURGE, sus apuestas y resultados, pensado para presentaciones y envíos 1:1.
+                </div>
+            </div>
+            <div class="producto-section">
+                <div class="campo-label">Mensaje clave</div>
+                <div class="campo-valor" contenteditable="true" data-field="mensaje">
+                    Invertir en SURGE es fortalecer a quienes sostienen la democracia desde las bases.
+                </div>
+            </div>
+            <div class="producto-section">
+                <div class="campo-label">Prioridad</div>
+                <div class="prioridad" data-field="prioridad">
+                    <span class="estrella activa">⭐</span>
+                    <span class="estrella activa">⭐</span>
+                    <span class="estrella activa">⭐</span>
+                    <span class="estrella">⭐</span>
+                    <span class="estrella">⭐</span>
+                </div>
+            </div>
+            <div class="producto-section">
+                <div class="campo-label">Meses</div>
+                <div class="timeline-mini" data-field="timeline">
+                    <div class="mes-box activo">ENE</div>
+                    <div class="mes-box">FEB</div>
+                    <div class="mes-box">MAR</div>
+                    <div class="mes-box">ABR</div>
+                    <div class="mes-box">MAY</div>
+                    <div class="mes-box">JUN</div>
+                    <div class="mes-box">JUL</div>
+                    <div class="mes-box">AGO</div>
+                    <div class="mes-box">SEP</div>
+                    <div class="mes-box">OCT</div>
+                    <div class="mes-box">NOV</div>
+                    <div class="mes-box">DIC</div>
+                </div>
+            </div>
+            <div class="producto-section">
+                <div class="campo-label">KPI</div>
+                <div class="campo-valor" contenteditable="true" data-field="kpi">
+                    Nº de reproducciones en contextos clave · uso en reuniones · menciones en correos con donantes.
+                </div>
+            </div>
+            <div class="producto-section">
+                <div class="campo-label">Conexiones</div>
+                <div class="campo-valor" contenteditable="true" data-field="conexiones">
+                    Nota conceptual Policrisis · Webinar con donantes · Historias de impacto.
+                </div>
+            </div>
+        </div>
+
+        <!-- 4. Webinar con Donantes -->
+        <div class="producto-card donantes" data-id="p4" data-audiencia="donantes">
+        
+            <div class="producto-section">
+                <div class="campo-label"
+     contenteditable="true"
+     data-field="label_titulo"
+     data-placeholder="Nombre del campo…">
+    Título
+</div>
+                <div class="producto-title" contenteditable="true" data-field="titulo">
+                    Webinar con donantes
+                </div>
+            </div>
+            <div class="producto-section">
+                <div class="campo-label">Audiencia principal</div>
+                <div class="campo-valor" contenteditable="true" data-field="audiencia">
+                    Donantes actuales y potenciales, staff de fundaciones aliadas.
+                </div>
+            </div>
+            <div class="producto-section">
+                <div class="campo-label">Descripción / propósito</div>
+                <div class="campo-valor" contenteditable="true" data-field="desc">
+                    Espacio virtual para compartir resultados, aprendizajes y relatos desde las organizaciones acompañadas.
+                </div>
+            </div>
+            <div class="producto-section">
+                <div class="campo-label">Mensaje clave</div>
+                <div class="campo-valor" contenteditable="true" data-field="mensaje">
+                    Los cambios que impulsan las organizaciones financiadas por SURGE son medibles, narrables y escalables.
+                </div>
+            </div>
+            <div class="producto-section">
+                <div class="campo-label">Prioridad</div>
+                <div class="prioridad" data-field="prioridad">
+                    <span class="estrella activa">⭐</span>
+                    <span class="estrella activa">⭐</span>
+                    <span class="estrella">⭐</span>
+                    <span class="estrella">⭐</span>
+                    <span class="estrella">⭐</span>
+                </div>
+            </div>
+            <div class="producto-section">
+                <div class="campo-label">Meses</div>
+                <div class="timeline-mini" data-field="timeline">
+                    <div class="mes-box activo">ENE</div>
+                    <div class="mes-box">FEB</div>
+                    <div class="mes-box">MAR</div>
+                    <div class="mes-box">ABR</div>
+                    <div class="mes-box">MAY</div>
+                    <div class="mes-box">JUN</div>
+                    <div class="mes-box">JUL</div>
+                    <div class="mes-box">AGO</div>
+                    <div class="mes-box">SEP</div>
+                    <div class="mes-box">OCT</div>
+                    <div class="mes-box">NOV</div>
+                    <div class="mes-box">DIC</div>
+                </div>
+            </div>
+            <div class="producto-section">
+                <div class="campo-label">KPI</div>
+                <div class="campo-valor" contenteditable="true" data-field="kpi">
+                    Nº de asistentes · calidad de las preguntas · seguimiento posterior.
+                </div>
+            </div>
+            <div class="producto-section">
+                <div class="campo-label">Conexiones</div>
+                <div class="campo-valor" contenteditable="true" data-field="conexiones">
+                    Video modelo SURGE · Historias de impacto · Cartografía Viva.
+                </div>
+            </div>
+        </div>
+
+        <!-- 5. Cartografía Viva -->
+        <div class="producto-card mixto" data-id="p5" data-audiencia="mixto">
+     
+            <div class="producto-section">
+                <div class="campo-label"
+     contenteditable="true"
+     data-field="label_titulo"
+     data-placeholder="Nombre del campo…">
+    Título
+</div>
+                <div class="producto-title" contenteditable="true" data-field="titulo">
+                    Cartografía Viva (Resultados Corrientes 1ª edición)
+                </div>
+            </div>
+            <div class="producto-section">
+                <div class="campo-label">Audiencia principal</div>
+                <div class="campo-valor" contenteditable="true" data-field="audiencia">
+                    Sujetxs políticos, organizaciones, donantes observadores, ecosistema.
+                </div>
+            </div>
+            <div class="producto-section">
+                <div class="campo-label">Descripción / propósito</div>
+                <div class="campo-valor" contenteditable="true" data-field="desc">
+                    Mapa vivo de narrativas, territorios y apuestas surgidas del laboratorio Corrientes.
+                </div>
+            </div>
+            <div class="producto-section">
+                <div class="campo-label">Mensaje clave</div>
+                <div class="campo-valor" contenteditable="true" data-field="mensaje">
+                    Las narrativas de cambio ya existen en los territorios: SURGE las amplifica y conecta.
+                </div>
+            </div>
+            <div class="producto-section">
+                <div class="campo-label">Prioridad</div>
+                <div class="prioridad" data-field="prioridad">
+                    <span class="estrella activa">⭐</span>
+                    <span class="estrella activa">⭐</span>
+                    <span class="estrella activa">⭐</span>
+                    <span class="estrella activa">⭐</span>
+                    <span class="estrella activa">⭐</span>
+                </div>
+            </div>
+            <div class="producto-section">
+                <div class="campo-label">Meses</div>
+                <div class="timeline-mini" data-field="timeline">
+                    <div class="mes-box activo">ENE</div>
+                    <div class="mes-box">FEB</div>
+                    <div class="mes-box">MAR</div>
+                    <div class="mes-box">ABR</div>
+                    <div class="mes-box">MAY</div>
+                    <div class="mes-box">JUN</div>
+                    <div class="mes-box">JUL</div>
+                    <div class="mes-box">AGO</div>
+                    <div class="mes-box">SEP</div>
+                    <div class="mes-box">OCT</div>
+                    <div class="mes-box">NOV</div>
+                    <div class="mes-box">DIC</div>
+                </div>
+            </div>
+            <div class="producto-section">
+                <div class="campo-label">KPI</div>
+                <div class="campo-valor" contenteditable="true" data-field="kpi">
+                    Visitas / descargas · usos en presentaciones · referencias en propuestas y narrativas de aliadas.
+                </div>
+            </div>
+            <div class="producto-section">
+                <div class="campo-label">Conexiones</div>
+                <div class="campo-valor" contenteditable="true" data-field="conexiones">
+                    Corrientes 2.0 · Informe de impacto · Narrativas de sujetxs.
+                </div>
+            </div>
+        </div>
+
+        <!-- 6. Corrientes 2.0 -->
+        <div class="producto-card mixto" data-id="p6" data-audiencia="mixto">
+         
+            <div class="producto-section">
+                <div class="campo-label"
+     contenteditable="true"
+     data-field="label_titulo"
+     data-placeholder="Nombre del campo…">
+    Título
+</div>
+                <div class="producto-title" contenteditable="true" data-field="titulo">
+                    Corrientes Narrativas 2.0 (LAB / Festival / Encuentro)
+                </div>
+            </div>
+            <div class="producto-section">
+                <div class="campo-label">Audiencia principal</div>
+                <div class="campo-valor" contenteditable="true" data-field="audiencia">
+                    Organizaciones aliadas, sujetxs políticos, invitadxs del ecosistema y donantes observadores.
+                </div>
+            </div>
+            <div class="producto-section">
+                <div class="campo-label">Descripción / propósito</div>
+                <div class="campo-valor" contenteditable="true" data-field="desc">
+                    Segunda edición de Corrientes como espacio de experimentación narrativa y política. Formato a definir junto al equipo.
+                </div>
+            </div>
+            <div class="producto-section">
+                <div class="campo-label">Mensaje clave</div>
+                <div class="campo-valor" contenteditable="true" data-field="mensaje">
+                    La imaginación política se ejercita colectivamente: Corrientes es el laboratorio donde eso sucede.
+                </div>
+            </div>
+            <div class="producto-section">
+                <div class="campo-label">Prioridad</div>
+                <div class="prioridad" data-field="prioridad">
+                    <span class="estrella activa">⭐</span>
+                    <span class="estrella activa">⭐</span>
+                    <span class="estrella activa">⭐</span>
+                    <span class="estrella">⭐</span>
+                    <span class="estrella">⭐</span>
+                </div>
+            </div>
+            <div class="producto-section">
+                <div class="campo-label">Meses</div>
+                <div class="timeline-mini" data-field="timeline">
+                    <div class="mes-box activo">ENE</div>
+                    <div class="mes-box">FEB</div>
+                    <div class="mes-box">MAR</div>
+                    <div class="mes-box">ABR</div>
+                    <div class="mes-box">MAY</div>
+                    <div class="mes-box">JUN</div>
+                    <div class="mes-box">JUL</div>
+                    <div class="mes-box">AGO</div>
+                    <div class="mes-box">SEP</div>
+                    <div class="mes-box">OCT</div>
+                    <div class="mes-box">NOV</div>
+                    <div class="mes-box">DIC</div>
+                </div>
+            </div>
+            <div class="producto-section">
+                <div class="campo-label">KPI</div>
+                <div class="campo-valor" contenteditable="true" data-field="kpi">
+                    Nº de organizaciones participantes · calidad de los prototipos narrativos · interés de donantes.
+                </div>
+            </div>
+            <div class="producto-section">
+                <div class="campo-label">Conexiones</div>
+                <div class="campo-valor" contenteditable="true" data-field="conexiones">
+                    Cartografía Viva · Notas conceptuales · Comunidad SURGE.
+                </div>
+            </div>
+        </div>
+
+        <!-- 7. Informe de Impacto -->
+        <div class="producto-card ecosistema" data-id="p7" data-audiencia="ecosistema">
+      
+            <div class="producto-section">
+                <div class="campo-label"
+     contenteditable="true"
+     data-field="label_titulo"
+     data-placeholder="Nombre del campo…">
+    Título
+</div>
+                <div class="producto-title" contenteditable="true" data-field="titulo">
+                    Informe de impacto SURGE 2026 (versión narrativa)
+                </div>
+            </div>
+            <div class="producto-section">
+                <div class="campo-label">Audiencia principal</div>
+                <div class="campo-valor" contenteditable="true" data-field="audiencia">
+                    Donantes, ecosistema filantrópico, aliadas estratégicas, equipo interno.
+                </div>
+            </div>
+            <div class="producto-section">
+                <div class="campo-label">Descripción / propósito</div>
+                <div class="campo-valor" contenteditable="true" data-field="desc">
+                    Informe que mezcla datos, relatos y visualizaciones para mostrar el impacto de SURGE y sus sujetxs.
+                </div>
+            </div>
+            <div class="producto-section">
+                <div class="campo-label">Mensaje clave</div>
+                <div class="campo-valor" contenteditable="true" data-field="mensaje">
+                    El impacto de SURGE es colectivo, territorial y narrativo: va más allá de indicadores tradicionales.
+                </div>
+            </div>
+            <div class="producto-section">
+                <div class="campo-label">Prioridad</div>
+                <div class="prioridad" data-field="prioridad">
+                    <span class="estrella activa">⭐</span>
+                    <span class="estrella activa">⭐</span>
+                    <span class="estrella activa">⭐</span>
+                    <span class="estrella activa">⭐</span>
+                    <span class="estrella">⭐</span>
+                </div>
+            </div>
+            <div class="producto-section">
+                <div class="campo-label">Meses</div>
+                <div class="timeline-mini" data-field="timeline">
+                    <div class="mes-box activo">ENE</div>
+                    <div class="mes-box">FEB</div>
+                    <div class="mes-box">MAR</div>
+                    <div class="mes-box">ABR</div>
+                    <div class="mes-box">MAY</div>
+                    <div class="mes-box">JUN</div>
+                    <div class="mes-box">JUL</div>
+                    <div class="mes-box">AGO</div>
+                    <div class="mes-box">SEP</div>
+                    <div class="mes-box">OCT</div>
+                    <div class="mes-box">NOV</div>
+                    <div class="mes-box">DIC</div>
+                </div>
+            </div>
+            <div class="producto-section">
+                <div class="campo-label">KPI</div>
+                <div class="campo-valor" contenteditable="true" data-field="kpi">
+                    Descargas · uso en propuestas · citas en conversaciones con donantes.
+                </div>
+            </div>
+            <div class="producto-section">
+                <div class="campo-label">Conexiones</div>
+                <div class="campo-valor" contenteditable="true" data-field="conexiones">
+                    Historias de impacto · Cartografía Viva · Corrientes 2.0.
+                </div>
+            </div>
+        </div>
+
+        <!-- 8. Historias de sujetxs políticos -->
+        <div class="producto-card sujetxs" data-id="p8" data-audiencia="sujetxs">
+            <span class="producto-mes">TODO</span>
+            <div class="producto-section">
+                <div class="campo-label"
+                contenteditable="true"
+                data-field="label_titulo"
+                data-placeholder="Nombre del campo…">
+               Título
+           </div>
+                <div class="producto-title" contenteditable="true" data-field="titulo">
+                    Historias de sujetxs políticos (serie)
+                </div>
+            </div>
+            <div class="producto-section">
+                <div class="campo-label">Audiencia principal</div>
+                <div class="campo-valor" contenteditable="true" data-field="audiencia">
+                    Comunidad SURGE, donantes, público ampliado.
+                </div>
+            </div>
+            <div class="producto-section">
+                <div class="campo-label">Descripción / propósito</div>
+                <div class="campo-valor" contenteditable="true" data-field="desc">
+                    Serie de cápsulas, textos o piezas multimedia que narran procesos y aprendizajes de sujetxs políticos.
+                </div>
+            </div>
+            <div class="producto-section">
+                <div class="campo-label">Mensaje clave</div>
+                <div class="campo-valor" contenteditable="true" data-field="mensaje">
+                    Las personas y colectivas que acompañamos son las verdaderas protagonistas del cambio.
+                </div>
+            </div>
+            <div class="producto-section">
+                <div class="campo-label">Prioridad</div>
+                <div class="prioridad" data-field="prioridad">
+                    <span class="estrella activa">⭐</span>
+                    <span class="estrella activa">⭐</span>
+                    <span class="estrella activa">⭐</span>
+                    <span class="estrella">⭐</span>
+                    <span class="estrella">⭐</span>
+                </div>
+            </div>
+            <div class="producto-section">
+                <div class="campo-label">Meses</div>
+                <div class="timeline-mini" data-field="timeline">
+                    <div class="mes-box activo">ENE</div>
+                    <div class="mes-box activo">FEB</div>
+                    <div class="mes-box activo">MAR</div>
+                    <div class="mes-box activo">ABR</div>
+                    <div class="mes-box activo">MAY</div>
+                    <div class="mes-box activo">JUN</div>
+                    <div class="mes-box activo">JUL</div>
+                    <div class="mes-box activo">AGO</div>
+                    <div class="mes-box activo">SEP</div>
+                    <div class="mes-box activo">OCT</div>
+                    <div class="mes-box activo">NOV</div>
+                    <div class="mes-box activo">DIC</div>
+                </div>
+            </div>
+            <div class="producto-section">
+                <div class="campo-label">KPI</div>
+                <div class="campo-valor" contenteditable="true" data-field="kpi">
+                    Nº de historias publicadas · alcance · uso en presentaciones / informes.
+                </div>
+            </div>
+            <div class="producto-section">
+                <div class="campo-label">Conexiones</div>
+                <div class="campo-valor" contenteditable="true" data-field="conexiones">
+                    Informe de impacto · Corrientes · Newsletter.
+                </div>
+            </div>
+        </div>
+
+        <!-- Espacio para que agregues una tarjeta nueva si quieres -->
+        <div class="producto-card mixto" data-id="p9" data-audiencia="mixto">
+            <span class="producto-mes">---</span>
+            <div class="producto-section">
+                <div class="campo-label"
+     contenteditable="true"
+     data-field="label_titulo"
+     data-placeholder="Nombre del campo…">
+    Título
+</div>
+                <div class="producto-title" contenteditable="true" data-field="titulo" data-placeholder="Escribe el título del contenido / hito..."></div>
+            </div>
+            <div class="producto-section">
+                <div class="campo-label">Audiencia principal</div>
+                <div class="campo-valor" contenteditable="true" data-field="audiencia" data-placeholder="¿A quién va dirigida?"></div>
+            </div>
+            <div class="producto-section">
+                <div class="campo-label">Descripción / propósito</div>
+                <div class="campo-valor" contenteditable="true" data-field="desc" data-placeholder="¿Qué es y para qué sirve?"></div>
+            </div>
+            <div class="producto-section">
+                <div class="campo-label">Mensaje clave</div>
+                <div class="campo-valor" contenteditable="true" data-field="mensaje" data-placeholder="¿Qué debe recordar la audiencia?"></div>
+            </div>
+            <div class="producto-section">
+                <div class="campo-label">Prioridad</div>
+                <div class="prioridad" data-field="prioridad">
+                    <span class="estrella">⭐</span>
+                    <span class="estrella">⭐</span>
+                    <span class="estrella">⭐</span>
+                    <span class="estrella">⭐</span>
+                    <span class="estrella">⭐</span>
+                </div>
+            </div>
+            <div class="producto-section">
+                <div class="campo-label">Meses</div>
+                <div class="timeline-mini" data-field="timeline">
+                    <div class="mes-box">ENE</div>
+                    <div class="mes-box">FEB</div>
+                    <div class="mes-box">MAR</div>
+                    <div class="mes-box">ABR</div>
+                    <div class="mes-box">MAY</div>
+                    <div class="mes-box">JUN</div>
+                    <div class="mes-box">JUL</div>
+                    <div class="mes-box">AGO</div>
+                    <div class="mes-box">SEP</div>
+                    <div class="mes-box">OCT</div>
+                    <div class="mes-box">NOV</div>
+                    <div class="mes-box">DIC</div>
+                </div>
+            </div>
+            <div class="producto-section">
+                <div class="campo-label">KPI</div>
+                <div class="campo-valor" contenteditable="true" data-field="kpi" data-placeholder="¿Cómo medirás el impacto?"></div>
+            </div>
+            <div class="producto-section">
+                <div class="campo-label">Conexiones</div>
+                <div class="campo-valor" contenteditable="true" data-field="conexiones" data-placeholder="¿Con qué otros contenidos / procesos se conecta?"></div>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="instrucciones">
+        <h3>Cómo usar este tablero en el taller</h3>
+        <ul>
+            <li><strong>Editar:</strong> Haz clic en cualquier campo gris o título para escribir. No necesitas guardar: se almacena solo.</li>
+            <li><strong>Prioridad:</strong> Haz clic en las estrellas para activar/desactivar (1–5 por tarjeta).</li>
+            <li><strong>Meses por tarjeta:</strong> Haz clic en los cuadritos de meses para marcar cuándo se trabaja cada contenido.</li>
+            <li><strong>Filtro por audiencia:</strong> Usa los botones “Donantes / Sujetxs / Ecosistema / Mixto / Todas”.</li>
+            <li><strong>Filtro por mes:</strong> Haz clic en un mes de la línea de tiempo global para ver solo contenidos con ese mes activo. “Ver todos los contenidos” limpia el filtro.</li>
+            <li><strong>Exportar:</strong> Descarga tu progreso en JSON para compartir o respaldar.</li>
+            <li><strong>Importar:</strong> Carga un JSON previo para seguir trabajando.</li>
+            <li><strong>Borrar todo:</strong> Reinicia el tablero (esta acción no se puede deshacer).</li>
+        </ul>
+    </div>
+</div>
+
+<script>
+    let filtroAudiencia = 'todas';
+    let mesGlobalActivo = null;
+
+    document.addEventListener('DOMContentLoaded', () => {
+        cargarDatos();
+        inicializarInteracciones();
+    });
+
+    function inicializarInteracciones() {
+        // contenteditable autosave
+        document.addEventListener('input', e => {
+            if (e.target.hasAttribute('contenteditable')) {
+                guardarDatos();
+                mostrarStatus('✓ Guardado');
+            }
+        });
+
+        // estrellas
+        document.querySelectorAll('.prioridad').forEach(prio => {
+            prio.addEventListener('click', e => {
+                if (!e.target.classList.contains('estrella')) return;
+                const estrellas = Array.from(prio.querySelectorAll('.estrella'));
+                const idx = estrellas.indexOf(e.target);
+                estrellas.forEach((st, i) => {
+                    if (i <= idx) st.classList.add('activa');
+                    else st.classList.remove('activa');
+                });
+                guardarDatos();
+                mostrarStatus('✓ Prioridad actualizada');
+            });
+        });
+
+        // meses por tarjeta
+        document.querySelectorAll('.timeline-mini').forEach(tl => {
+            tl.addEventListener('click', e => {
+                if (!e.target.classList.contains('mes-box')) return;
+                e.target.classList.toggle('activo');
+                guardarDatos();
+                if (mesGlobalActivo) aplicarFiltros();
+                mostrarStatus('✓ Timeline actualizado');
+            });
+        });
+
+        // meses globales
+        document.querySelectorAll('.mes-header').forEach(mh => {
+            mh.addEventListener('click', () => {
+                const mes = mh.dataset.mes;
+                if (mesGlobalActivo === mes) {
+                    mesGlobalActivo = null;
+                    document.querySelectorAll('.mes-header').forEach(h => h.classList.remove('activo'));
+                    aplicarFiltros();
+                    mostrarStatus('✓ Filtro de mes desactivado');
+                } else {
+                    mesGlobalActivo = mes;
+                    document.querySelectorAll('.mes-header').forEach(h => h.classList.remove('activo'));
+                    mh.classList.add('activo');
+                    aplicarFiltros();
+                    mostrarStatus('✓ Filtrando por ' + mes);
+                }
+            });
+        });
+    }
+
+    function filtrarAudiencia(tipo, ev) {
+        filtroAudiencia = tipo;
+        document.querySelectorAll('.filtro-btn').forEach(btn => btn.classList.remove('active'));
+        if (ev && ev.target) ev.target.classList.add('active');
+        aplicarFiltros();
+    }
+
+    function resetFiltroMeses() {
+        mesGlobalActivo = null;
+        document.querySelectorAll('.mes-header').forEach(h => h.classList.remove('activo'));
+        aplicarFiltros();
+        mostrarStatus('✓ Mostrando todos los contenidos');
+    }
+
+    function aplicarFiltros() {
+        document.querySelectorAll('.producto-card').forEach(card => {
+            let visible = true;
+            const aud = card.dataset.audiencia;
+
+            if (filtroAudiencia !== 'todas' && aud !== filtroAudiencia) {
+                visible = false;
+            }
+            if (mesGlobalActivo) {
+                const activos = Array.from(card.querySelectorAll('.mes-box.activo')).map(m => m.textContent.trim());
+                if (!activos.includes(mesGlobalActivo)) visible = false;
+            }
+            card.classList.toggle('hidden', !visible);
+        });
+    }
+
+    function guardarDatos() {
+    const datos = {
+        fecha: new Date().toISOString(),
+        objetivos: [],
+        productos: []
+    };
+
+    // OBJETIVOS (igual que antes)
+    document.querySelectorAll('.objetivo-card').forEach((card, i) => {
+        const titulo = card.querySelector('[data-obj="titulo"]')?.textContent || '';
+        const texto = card.querySelector('[data-obj="texto"]')?.textContent || '';
+        datos.objetivos.push({ index: i, titulo, texto });
+    });
+
+    // PRODUCTOS
+    document.querySelectorAll('.producto-card').forEach(card => {
+        const id = card.dataset.id || null;
+        const titulo = card.querySelector('[data-field="titulo"]')?.textContent || '';
+        const audienciaTxt = card.querySelector('[data-field="audiencia"]')?.textContent || '';
+        const desc = card.querySelector('[data-field="desc"]')?.textContent || '';
+        const mensaje = card.querySelector('[data-field="mensaje"]')?.textContent || '';
+        const kpi = card.querySelector('[data-field="kpi"]')?.textContent || '';
+        const conexiones = card.querySelector('[data-field="conexiones"]')?.innerHTML || '';
+        const timeline = Array.from(card.querySelectorAll('.mes-box.activo')).map(m => m.textContent.trim());
+        const prioridad = card.querySelectorAll('.estrella.activa').length;
+        const audienciaTipo = card.dataset.audiencia || '';
+
+        // 🔹 NUEVO: guardamos también los textos de todas las etiquetas campo-label
+        const labels = Array.from(card.querySelectorAll('.campo-label')).map(l => l.textContent || '');
+
+        datos.productos.push({
+            id,
+            audienciaTipo,
+            titulo,
+            audienciaTxt,
+            desc,
+            mensaje,
+            kpi,
+            conexiones,
+            timeline,
+            prioridad,
+            labels   // 👈 añadimos esto
+        });
+    });
+
+    localStorage.setItem('surge_tablero_prueba_2026', JSON.stringify(datos));
+}
+
+
+    function cargarDatos() {
+        const raw = localStorage.getItem('surge_tablero_prueba_2026');
+        if (!raw) return;
+        try {
+            const datos = JSON.parse(raw);
+            // objetivos
+            if (datos.objetivos) {
+                const cards = document.querySelectorAll('.objetivo-card');
+                datos.objetivos.forEach((obj, i) => {
+                    const card = cards[i];
+                    if (!card) return;
+                    const t = card.querySelector('[data-obj="titulo"]');
+                    const p = card.querySelector('[data-obj="texto"]');
+                    if (t) t.textContent = obj.titulo || '';
+                    if (p) p.textContent = obj.texto || '';
+                });
+            }
+            // productos
+            if (datos.productos) {
+    datos.productos.forEach(p => {
+        const card = p.id ? document.querySelector(`.producto-card[data-id="${p.id}"]`) : null;
+        if (!card) return;
+
+        const titulo = card.querySelector('[data-field="titulo"]');
+        const audiencia = card.querySelector('[data-field="audiencia"]');
+        const desc = card.querySelector('[data-field="desc"]');
+        const mensaje = card.querySelector('[data-field="mensaje"]');
+        const kpi = card.querySelector('[data-field="kpi"]');
+        const conexiones = card.querySelector('[data-field="conexiones"]');
+
+        if (titulo) titulo.textContent = p.titulo || '';
+        if (audiencia) audiencia.textContent = p.audienciaTxt || '';
+        if (desc) desc.textContent = p.desc || '';
+        if (mensaje) mensaje.textContent = p.mensaje || '';
+        if (kpi) kpi.textContent = p.kpi || '';
+        if (conexiones && p.conexiones) conexiones.innerHTML = p.conexiones;
+
+        // 🔹 NUEVO: restaurar labels
+        if (p.labels && p.labels.length) {
+            const labelNodes = card.querySelectorAll('.campo-label');
+            p.labels.forEach((txt, i) => {
+                if (labelNodes[i]) {
+                    labelNodes[i].textContent = txt || '';
+                }
+            });
+        }
+
+        // timeline
+        const meses = card.querySelectorAll('.mes-box');
+        meses.forEach(m => {
+            const txt = m.textContent.trim();
+            if (p.timeline && p.timeline.includes(txt)) m.classList.add('activo');
+            else m.classList.remove('activo');
+        });
+
+        // prioridad
+        const estrellas = card.querySelectorAll('.estrella');
+        estrellas.forEach((st, i) => {
+            if (i < (p.prioridad || 0)) st.classList.add('activa');
+            else st.classList.remove('activa');
+        });
+
+        // audiencia tipo
+        if (p.audienciaTipo) card.dataset.audiencia = p.audienciaTipo;
+    });
+}
+
+            aplicarFiltros();
+            mostrarStatus('✓ Datos cargados');
+        } catch (e) {
+            console.error('Error al cargar datos', e);
+        }
+    }
+
+    function exportarProgreso() {
+        const raw = localStorage.getItem('surge_tablero_prueba_2026');
+        if (!raw) {
+            alert('No hay datos para exportar. Edita algo primero.');
+            return;
+        }
+        const blob = new Blob([raw], {type:'application/json'});
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `surge_tablero_prueba_2026_${new Date().toISOString().split('T')[0]}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        mostrarStatus('📥 Archivo exportado');
+    }
+
+    function importarProgreso(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = e => {
+            try {
+                const datos = JSON.parse(e.target.result);
+                localStorage.setItem('surge_tablero_prueba_2026', JSON.stringify(datos));
+                location.reload();
+            } catch (err) {
+                alert('Archivo inválido. Asegúrate de que sea un JSON exportado desde este tablero.');
+            }
+        };
+        reader.readAsText(file);
+    }
+
+    function borrarTodo() {
+        if (!confirm('¿Seguro que quieres borrar todo el progreso? Esta acción no se puede deshacer.')) return;
+        localStorage.removeItem('surge_tablero_prueba_2026');
+        location.reload();
+    }
+
+    function mostrarStatus(msg) {
+        const el = document.getElementById('statusMsg');
+        el.textContent = msg;
+        el.classList.add('show');
+        setTimeout(() => el.classList.remove('show'), 1800);
+    }
+</script>
+</body>
+</html>
